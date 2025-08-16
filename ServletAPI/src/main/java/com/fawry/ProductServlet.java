@@ -35,4 +35,21 @@ public class ProductServlet extends HttpServlet {
 
         resp.setStatus(200);
     }
+
+    @Override
+    protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        resp.setContentType("application/json");
+        var writer = resp.getWriter();
+        Gson gson = new Gson();
+
+        try {
+            Product product = gson.fromJson(req.getReader(), Product.class);
+            productRepository.add(product);
+            writer.write(gson.toJson(product));
+            resp.setStatus(201);
+        } catch (IllegalArgumentException e) {
+            writer.write(gson.toJson(e.getMessage()));
+            resp.setStatus(400);
+        }
+    }
 }
